@@ -18,7 +18,7 @@ class TextCodegen(NodeVisitor):
     """Renders the normalized AST as the plain-text email alternative.
 
     Sibling of the MJML Codegen, built on the same CodeBlock machinery,
-    and the base of the LinkedIn output, which keeps its lines and
+    and the base of the post output, which keeps its lines and
     changes its choices. Themes and styles do not apply: plain text has no
     styling; of the annotations, it reads what the document says — an
     item's rank, a hand-written anchor, a label that is an address. A

@@ -4,6 +4,66 @@ Newest first. [Semantic versioning](https://semver.org): a major bump
 means a document, a theme file or a call that used to work no longer
 does.
 
+## 5.0.0 — unreleased
+
+The LinkedIn output becomes the post output: it already served more than one
+feed, and now says how a feed that reads hashtags otherwise wants its post.
+LinkedIn's rules — its mention marker, its ceiling, its reading of a
+hashtag — stay the default.
+
+### Changed — renamed
+
+The calls that used to work under their LinkedIn names no longer do: rename
+them.
+
+| Before (4.x)                         | Now (5.0)                    |
+|--------------------------------------|------------------------------|
+| `parse_markdown_to_linkedin`         | `parse_markdown_to_post`     |
+| `render_linkedin`                    | `render_post`                |
+| `LinkedinRender` (Python and JS)     | `PostRender`                 |
+| `inkletter.md_to_linkedin`           | `inkletter.md_to_post`       |
+| `inkletter.visitors.linkedingen`     | `inkletter.visitors.postgen` |
+| `LinkedinCodegen`                    | `PostCodegen`                |
+| `parseMarkdownToLinkedin` (JS)       | `parseMarkdownToPost`        |
+| `renderLinkedin` (JS)                | `renderPost`                 |
+| `LinkedinOptions` (JS)               | `PostOptions`                |
+
+Their arguments, their output and their refusals are unchanged.
+
+### Changed — dependencies
+
+- **JavaScript: `markdown-it` 15** (was 14), which carries its own types:
+  `@types/markdown-it` is no longer needed. Every output is the same to the
+  character, held by the parity scenarios.
+- **The edges of a paragraph, a heading or a cell are trimmed by Inkletter**,
+  with Python's own `strip`, as the JavaScript package already did:
+  markdown-it-py 4.3 trims them with CommonMark's set instead, which kept a
+  next-line character (`\x85`) in a table cell. Nothing changes in any output,
+  with markdown-it-py 4.2 or 4.3 alike.
+- Tested on Python 3.10 to 3.14 (3.14 added to the CI); developed with
+  TypeScript 7 and Vitest 5. The package builds without Node's types: it uses
+  none.
+
+### Added
+
+- **`hashtags_end_at_space`** on the post — `render_post`,
+  `parse_markdown_to_post`; `{ hashtagsEndAtSpace }` in JavaScript. A
+  feed may read a hashtag from its `#` to the next space, wherever the `#`
+  stands, as TikTok does: `C#x` holds `#x`,
+  `#parenthese)` keeps its bracket, `#emoji😀fin` its emoji. With it,
+  nothing such a feed reads as a hashtag takes a look-alike — a bold
+  `#tag` would be another tag, one nobody follows — and its fragments are
+  `hashtag` ones, for a preview to draw them as the feed will. A lone `#`
+  before a space is no hashtag, and no `#` is ever struck; look-alikes the
+  author typed are left as typed; a code block is written as written; a
+  hashtag never runs into the next line, paragraph or item.
+  Without it, nothing changes: LinkedIn's reading holds.
+- **`inkletter.plugins.hashtags.hashtag_runs`** (`hashtagRuns` in
+  JavaScript): a text cut as such a feed cuts it, and whether it ends inside
+  a hashtag.
+- **`before` and `after` on `substitute`**: the text written beside it,
+  handed to the strike, which reads the neighbours of a space at an edge.
+
 ## 4.4.0 — 2026-11-07
 
 The fragment for a page that serves its pictures itself, and for an editor

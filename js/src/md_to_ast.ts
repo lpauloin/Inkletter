@@ -1,6 +1,6 @@
 // From Markdown to the tree every output renders — `inkletter/md_to_ast.py`.
 
-import MarkdownIt, { type StateCore } from 'markdown-it';
+import markdownIt, { type MarkdownIt, type StateCore } from 'markdown-it';
 import {
   Attributes,
   BlankLine,
@@ -336,7 +336,7 @@ export class ASTBuilder {
 /** The parser: CommonMark, GitHub's tables and strikethrough, and what
  *  Inkletter reads beyond them. */
 export function createMarkdown(linkAttributes = true): MarkdownIt {
-  const markdown = MarkdownIt('commonmark').enable(['table', 'strikethrough']);
+  const markdown = markdownIt('commonmark').enable(['table', 'strikethrough']);
   // A target is kept as written, whatever its scheme: what a link to
   // `javascript:` becomes is each output's to decide, and a URN must reach
   // the mention it names.
@@ -353,9 +353,10 @@ export function createMarkdown(linkAttributes = true): MarkdownIt {
   // an item, without a marker, is its own block.
   markdown.use(typedListsPlugin);
   if (linkAttributes) markdown.use(linkAttributesPlugin);
-  // A paragraph or a heading is trimmed of every space at its edges, a
-  // no-break one included, as markdown-it-py trims it with Python's own
-  // `strip`: CommonMark's JS keeps it, and the two readings must agree.
+  // A paragraph, a heading or a cell is trimmed of every space at its
+  // edges, a no-break one and a next-line included, with Python's own
+  // `strip` (`inkletter/md_to_ast.py` does the same): whatever set the
+  // parser trims with in its version, the two readings agree.
   markdown.core.ruler.before('inline', 'trim_blocks', trimBlocks);
   return markdown;
 }

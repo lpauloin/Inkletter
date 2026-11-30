@@ -8,7 +8,7 @@ import pytest
 from inkletter.ast import BlockQuote, Heading
 from inkletter.md_to_ast import parse_markdown_to_ast
 from inkletter.md_to_html_fragment import parse_markdown_to_html_fragment
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin, render_linkedin
+from inkletter.md_to_post import parse_markdown_to_post, render_post
 
 
 def levels(node):
@@ -37,7 +37,7 @@ def test_a_heading_inside_a_quote_is_moved_too():
     assert levels(quote) == [1]
 
 
-@pytest.mark.parametrize("render", [render_linkedin, parse_markdown_to_linkedin])
+@pytest.mark.parametrize("render", [render_post, parse_markdown_to_post])
 def test_the_post_shows_no_heading_and_takes_no_offset(render):
     assert "heading_offset" not in inspect.signature(render).parameters
 

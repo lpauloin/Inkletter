@@ -10,8 +10,7 @@
 // literal text, which is also the author's escape hatch: a single space
 // before the brace is enough.
 
-import type MarkdownIt from 'markdown-it';
-import type { StateInline, Token } from 'markdown-it';
+import type { MarkdownIt, StateInline, Token } from 'markdown-it';
 import { MarkupError } from '../exceptions.js';
 import { SPACE, WORD, strip } from '../stdlib.js';
 

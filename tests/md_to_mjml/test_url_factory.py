@@ -247,7 +247,7 @@ def test_a_bold_link_that_is_not_a_button_is_offered_as_bold():
 
 
 def test_without_buttons_a_bold_link_is_offered_as_bold():
-    # the LinkedIn output builds its tree this way: no button anywhere,
+    # the post output builds its tree this way: no button anywhere,
     # and the bold is what tells the call to action apart
     factory = Telling()
     parse_markdown_to_mjml(

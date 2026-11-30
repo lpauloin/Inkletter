@@ -9,29 +9,30 @@ import {
   type Line,
   type Segment,
   LengthError,
-  type LinkedinOptions,
-  type LinkedinRender,
+  type PostOptions,
+  type PostRender,
   MAX_LENGTH,
   type MjmlOptions,
   parseMarkdownToAst,
   parseMarkdownToHtml,
   parseMarkdownToHtmlFragment,
-  parseMarkdownToLinkedin,
+  parseMarkdownToPost,
   parseMarkdownToMjml,
-  renderLinkedin,
+  renderPost,
   Theme,
   type ThemeMapping,
   URLFactory,
 } from '../src/index.js';
 
 test('each output takes a string and its options, and gives what it renders', () => {
-  expectTypeOf(renderLinkedin).returns.toEqualTypeOf<LinkedinRender>();
-  expectTypeOf(renderLinkedin('a').text).toEqualTypeOf<string>();
-  expectTypeOf(renderLinkedin('a').shownText).toEqualTypeOf<string>();
-  expectTypeOf(renderLinkedin('a').lines).toEqualTypeOf<readonly Line[]>();
+  expectTypeOf(renderPost).returns.toEqualTypeOf<PostRender>();
+  expectTypeOf(renderPost('a').text).toEqualTypeOf<string>();
+  expectTypeOf(renderPost('a').shownText).toEqualTypeOf<string>();
+  expectTypeOf(renderPost('a').lines).toEqualTypeOf<readonly Line[]>();
   expectTypeOf<Segment['kind']>().toEqualTypeOf<'text' | 'mention' | 'hashtag' | 'link'>();
-  expectTypeOf(renderLinkedin('a').unrenderedFormatting).toEqualTypeOf<boolean>();
-  expectTypeOf(parseMarkdownToLinkedin).returns.toEqualTypeOf<string>();
+  expectTypeOf(renderPost('a').unrenderedFormatting).toEqualTypeOf<boolean>();
+  expectTypeOf(parseMarkdownToPost).returns.toEqualTypeOf<string>();
+  expectTypeOf(renderPost('a', { unicodeStyling: true, hashtagsEndAtSpace: true }).text).toEqualTypeOf<string>();
   expectTypeOf(parseMarkdownToHtmlFragment).parameter(1).toEqualTypeOf<HtmlFragmentOptions | undefined>();
   expectTypeOf(parseMarkdownToHtmlFragment).returns.toEqualTypeOf<string>();
   expectTypeOf(parseMarkdownToMjml).parameter(1).toEqualTypeOf<MjmlOptions | undefined>();
@@ -51,7 +52,7 @@ test('a mention function may return attributes, null or undefined; a post takes 
   expectTypeOf<HtmlFragmentOptions['mentions']>().toEqualTypeOf<
     ((urn: string) => Record<string, string> | null | undefined) | null | undefined
   >();
-  expectTypeOf<LinkedinOptions>().not.toHaveProperty('headingOffset');
+  expectTypeOf<PostOptions>().not.toHaveProperty('headingOffset');
 });
 
 test('a factory says the width of its links and rewrites them', () => {

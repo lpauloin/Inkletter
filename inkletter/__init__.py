@@ -1,5 +1,5 @@
-"""Inkletter: Markdown to responsive MJML/HTML emails, LinkedIn posts and
-HTML fragments."""
+"""Inkletter: Markdown to responsive MJML/HTML emails, social media posts
+(LinkedIn's by default) and HTML fragments."""
 
 from importlib.metadata import PackageNotFoundError, version
 
@@ -8,12 +8,12 @@ from inkletter.escaping import escape_markdown
 from inkletter.exceptions import LengthError, MarkupError, ThemeError
 from inkletter.md_to_html import parse_markdown_to_html, parse_mjml_to_html
 from inkletter.md_to_html_fragment import parse_markdown_to_html_fragment
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin, render_linkedin
 from inkletter.md_to_mjml import parse_markdown_to_mjml
+from inkletter.md_to_post import parse_markdown_to_post, render_post
 from inkletter.md_to_text import parse_markdown_to_text
 from inkletter.shortener import BitlyShortener, URLFactory
 from inkletter.theme import THEMES, Theme
-from inkletter.visitors.linkedingen import LinkedinRender
+from inkletter.visitors.postgen import PostRender
 
 try:
     __version__: str = version("inkletter")
@@ -26,10 +26,10 @@ __all__ = [
     "parse_markdown_to_html",
     "parse_markdown_to_html_fragment",
     "parse_markdown_to_text",
-    "parse_markdown_to_linkedin",
-    "render_linkedin",
+    "parse_markdown_to_post",
+    "render_post",
     "runs_something",
-    "LinkedinRender",
+    "PostRender",
     "parse_mjml_to_html",
     "Theme",
     "ThemeError",

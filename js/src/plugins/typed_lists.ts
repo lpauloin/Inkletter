@@ -3,8 +3,7 @@
 // item's indent ends the item's paragraph, and the list rule ends the list
 // there. No lazy continuation.
 
-import type MarkdownIt from 'markdown-it';
-import type { StateBlock } from 'markdown-it';
+import type { MarkdownIt, StateBlock } from 'markdown-it';
 
 /** Ends a paragraph, inside an item, at a line written short of the item's
  *  indent. */

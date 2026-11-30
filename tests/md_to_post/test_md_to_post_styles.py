@@ -14,8 +14,8 @@ from itertools import permutations
 
 import pytest
 
-from inkletter import URLFactory, render_linkedin
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin
+from inkletter import URLFactory, render_post
+from inkletter.md_to_post import parse_markdown_to_post
 from inkletter.plugins.bare_domains import EXTENSIONS
 
 STROKE = "̶"
@@ -45,7 +45,7 @@ def looks(text, *styles):
 
 
 def styled(markdown_text, **options):
-    return parse_markdown_to_linkedin(markdown_text, unicode_styling=True, **options)
+    return parse_markdown_to_post(markdown_text, unicode_styling=True, **options)
 
 
 MARKS = {
@@ -88,7 +88,7 @@ def test_styles_combine_whatever_is_outside(order, family):
 @pytest.mark.parametrize("family", ["*", "_"])
 @pytest.mark.parametrize("order", ORDERS, ids="+".join)
 def test_without_substitutes_every_combination_is_plain_text(order, family):
-    assert parse_markdown_to_linkedin(nested("Mot", order, family)) == "Mot"
+    assert parse_markdown_to_post(nested("Mot", order, family)) == "Mot"
 
 
 # --- Bold and italic together ---
@@ -210,7 +210,7 @@ def test_the_count_and_the_text_agree_on_every_new_behaviour(measured):
         "**[En savoir plus](https://exemple.fr)** ~~vu 🎉~~",
         "*#équipe_rh* **https://exemple.fr**",
     ]:
-        text = parse_markdown_to_linkedin(markdown_text, unicode_styling=True)
+        text = parse_markdown_to_post(markdown_text, unicode_styling=True)
         units = len(text.encode("utf-16-le")) // 2
         assert measured(markdown_text, unicode_styling=True) == units, markdown_text
 
@@ -386,14 +386,14 @@ class Recorder(URLFactory):
 )
 def test_a_bare_address_in_a_style_loses_its_marks_not_its_end(markdown_text, styles):
     factory = Recorder()
-    actual = parse_markdown_to_linkedin(markdown_text, unicode_styling=True, url_factory=factory)
+    actual = parse_markdown_to_post(markdown_text, unicode_styling=True, url_factory=factory)
     assert actual == "https://exemple.fr"
     assert factory.offered == [("https://exemple.fr", "bold" in styles)]
 
 
 def test_a_bare_address_among_bold_words():
     factory = Recorder()
-    actual = parse_markdown_to_linkedin(
+    actual = parse_markdown_to_post(
         "**voir https://exemple.fr**.", unicode_styling=True, url_factory=factory
     )
     assert actual == f"{looks('voir', 'bold')} https://exemple.fr."
@@ -416,7 +416,7 @@ def test_a_bare_address_among_bold_words():
 )
 def test_a_bare_address_keeps_its_inner_marks_and_drops_its_trailing_ones(markdown_text, address):
     factory = Recorder()
-    parse_markdown_to_linkedin(markdown_text, url_factory=factory)
+    parse_markdown_to_post(markdown_text, url_factory=factory)
     assert factory.offered == [(address, False)]
 
 
@@ -491,14 +491,14 @@ def test_a_bare_address_keeps_its_inner_marks_and_drops_its_trailing_ones(markdo
 )
 def test_a_domain_without_its_scheme_is_a_link_to_it(markdown_text, address):
     factory = Recorder()
-    parse_markdown_to_linkedin(markdown_text, url_factory=factory)
+    parse_markdown_to_post(markdown_text, url_factory=factory)
     assert factory.offered == [(address, False)]
 
 
 @pytest.mark.parametrize("extension", EXTENSIONS)
 def test_every_listed_extension_makes_a_link(extension):
     factory = Recorder()
-    parse_markdown_to_linkedin(f"voir exemple.{extension} ici", url_factory=factory)
+    parse_markdown_to_post(f"voir exemple.{extension} ici", url_factory=factory)
     assert factory.offered == [(f"https://exemple.{extension}", False)]
 
 
@@ -564,28 +564,26 @@ def test_the_listed_extensions_are_the_ones_agreed():
 )
 def test_what_only_looks_like_a_domain_stays_text(markdown_text):
     factory = Recorder()
-    actual = parse_markdown_to_linkedin(markdown_text, url_factory=factory)
+    actual = parse_markdown_to_post(markdown_text, url_factory=factory)
     assert factory.offered == []
     assert actual == markdown_text
 
 
 def test_a_domain_in_a_code_span_stays_code():
     factory = Recorder()
-    assert parse_markdown_to_linkedin("`exemple.com`", url_factory=factory) == "exemple.com"
+    assert parse_markdown_to_post("`exemple.com`", url_factory=factory) == "exemple.com"
     assert factory.offered == []
 
 
 def test_a_domain_inside_an_address_is_that_address():
     factory = Recorder()
-    parse_markdown_to_linkedin("voir https://exemple.com/a.com/b.fr ici", url_factory=factory)
+    parse_markdown_to_post("voir https://exemple.com/a.com/b.fr ici", url_factory=factory)
     assert factory.offered == [("https://exemple.com/a.com/b.fr", False)]
 
 
 def test_an_address_and_a_domain_are_two_links():
     factory = Recorder()
-    parse_markdown_to_linkedin(
-        "https://exemple.com/a et exemple.fr, www.b.org", url_factory=factory
-    )
+    parse_markdown_to_post("https://exemple.com/a et exemple.fr, www.b.org", url_factory=factory)
     assert factory.offered == [
         ("https://exemple.com/a", False),
         ("https://exemple.fr", False),
@@ -596,7 +594,7 @@ def test_an_address_and_a_domain_are_two_links():
 def test_a_domain_in_a_link_label_is_part_of_the_label():
     # a link holds no link: the label's domain is words, the target is the link
     factory = Recorder()
-    actual = parse_markdown_to_linkedin("[voir exemple.com](https://autre.fr)", url_factory=factory)
+    actual = parse_markdown_to_post("[voir exemple.com](https://autre.fr)", url_factory=factory)
     assert actual == "voir exemple.com : https://autre.fr"
     assert factory.offered == [("https://autre.fr", False)]
 
@@ -604,7 +602,7 @@ def test_a_domain_in_a_link_label_is_part_of_the_label():
 def test_a_domain_as_a_link_target_is_left_as_written():
     # the rule reads text, not targets: a target says its own scheme, or none
     factory = Recorder()
-    parse_markdown_to_linkedin("[là](exemple.com)", url_factory=factory)
+    parse_markdown_to_post("[là](exemple.com)", url_factory=factory)
     assert factory.offered == [("exemple.com", False)]
 
 
@@ -622,7 +620,7 @@ def test_a_domain_as_a_link_target_is_left_as_written():
 )
 def test_a_domain_in_a_style_loses_its_marks_and_says_its_bold(markdown_text, styles):
     factory = Recorder()
-    actual = parse_markdown_to_linkedin(markdown_text, unicode_styling=True, url_factory=factory)
+    actual = parse_markdown_to_post(markdown_text, unicode_styling=True, url_factory=factory)
     address = "https://" + markdown_text.strip("*_~")
     assert actual == address
     assert factory.offered == [(address, "bold" in styles)]
@@ -630,7 +628,7 @@ def test_a_domain_in_a_style_loses_its_marks_and_says_its_bold(markdown_text, st
 
 def test_a_domain_among_bold_words():
     factory = Recorder()
-    actual = parse_markdown_to_linkedin(
+    actual = parse_markdown_to_post(
         "**voir exemple.com**.", unicode_styling=True, url_factory=factory
     )
     assert actual == f"{looks('voir', 'bold')} https://exemple.com."
@@ -666,21 +664,21 @@ def test_a_code_span_in_bold_takes_the_bold():
 
 
 def test_a_bold_link_among_words_is_emphasis_and_takes_the_look_alikes():
-    render = render_linkedin(
+    render = render_post(
         "Lisez **[notre étude](https://exemple.fr/etude)** ici", unicode_styling=True
     )
     assert render.text == "Lisez 𝗻𝗼𝘁𝗿𝗲 𝗲\u0301𝘁𝘂𝗱𝗲 : https://exemple.fr/etude ici"
 
 
 def test_a_bold_link_among_words_warns_of_the_bold_it_loses():
-    assert render_linkedin(
+    assert render_post(
         "Lisez **[notre étude](https://exemple.fr/etude)** ici"
     ).unrendered_formatting
 
 
 def test_a_bold_link_alone_on_its_line_is_the_ask_and_keeps_its_letters():
-    render = render_linkedin(
+    render = render_post(
         "Notre étude :\n**[La lire](https://exemple.fr/etude)**", unicode_styling=True
     )
     assert render.text == "Notre étude :\nLa lire : https://exemple.fr/etude"
-    assert not render_linkedin("**[La lire](https://exemple.fr/etude)**").unrendered_formatting
+    assert not render_post("**[La lire](https://exemple.fr/etude)**").unrendered_formatting

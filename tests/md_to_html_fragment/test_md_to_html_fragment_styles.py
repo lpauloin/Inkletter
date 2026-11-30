@@ -188,9 +188,9 @@ def test_a_hashtag_does_not_run_into_the_next_item():
 
 
 def test_a_mention_inside_a_style_is_its_name():
-    actual = parse_markdown_to_html_fragment("**Bravo [Kehaia](urn:li:organization:1)**")
+    actual = parse_markdown_to_html_fragment("**Bravo [Acme](urn:li:organization:1)**")
     print(actual)
-    assert actual == "<p><strong>Bravo Kehaia</strong></p>"
+    assert actual == "<p><strong>Bravo Acme</strong></p>"
 
 
 def test_a_code_span_inside_a_style():

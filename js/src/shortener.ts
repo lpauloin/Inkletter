@@ -4,7 +4,7 @@
 
 export class URLFactory {
   /** The width of the links this factory produces, when it is fixed — a
-   *  shortener's codes are all the same length. The LinkedIn output prices
+   *  shortener's codes are all the same length. The post output prices
    *  every link at it, so that a post is counted for what will be published
    *  before the short links exist. Null: each address counts for itself. */
   linkLength: number | null = null;

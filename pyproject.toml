@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inkletter"
-version = "4.4.0"
-description = "Markdown to MJML/HTML converter and previewer"
+version = "5.0.0"
+description = "Markdown to responsive MJML/HTML emails, social media posts and HTML fragments"
 authors = [
     { name = "Laurent Pauloin", email = "laurent.pauloin@gmail.com" }
 ]
@@ -20,9 +20,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "mypy>=1.18",
-    "pytest>=9",
-    "ruff>=0.16",
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "ruff>=0.17",
 ]
 
 [tool.ruff]

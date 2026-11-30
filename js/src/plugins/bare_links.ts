@@ -9,8 +9,7 @@
 // | `exemple.fr/…`         | core, in the text once its marks are read: nothing   |
 // |                        | announces a domain to an inline rule                 |
 
-import type MarkdownIt from 'markdown-it';
-import type { StateCore, StateInline, Token } from 'markdown-it';
+import type { MarkdownIt, StateCore, StateInline, Token } from 'markdown-it';
 import { SPACE } from '../stdlib.js';
 import { ASSUMED_SCHEME, DOMAIN_PATTERN } from './bare_domains.js';
 

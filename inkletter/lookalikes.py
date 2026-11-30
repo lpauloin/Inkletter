@@ -117,11 +117,13 @@ def strike(text: str, before: str = "", after: str = "") -> str:
     return "".join(marked)
 
 
-def substitute(text: str, styles: Collection[str]) -> str:
-    """`text` in the look-alikes of `styles`."""
+def substitute(text: str, styles: Collection[str], before: str = "", after: str = "") -> str:
+    """`text` in the look-alikes of `styles`; `before` and `after`, the text
+    written beside it apart, are read by the strike for the neighbours of a
+    space at an edge (`strike`)."""
     letters = LETTERS.get(frozenset(styles) & {"bold", "italic"})
     if letters:
         text = "".join(map(decomposed, text)).translate(letters)
     if "strikethrough" in styles:
-        text = strike(text)
+        text = strike(text, before, after)
     return text

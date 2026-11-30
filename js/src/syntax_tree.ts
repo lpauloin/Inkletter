@@ -45,7 +45,8 @@ export class SyntaxTreeNode {
   }
 
   attr(name: string): string | null {
-    return this.token?.attrGet(name) ?? null;
+    const value = this.token?.attrGet(name) ?? null;
+    return value === null ? null : String(value);
   }
 }
 

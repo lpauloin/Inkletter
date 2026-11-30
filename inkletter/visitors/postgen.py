@@ -1,4 +1,4 @@
-"""Renders the normalized AST as a LinkedIn post.
+"""Renders the normalized AST as a post — LinkedIn's, by default.
 
 The plain-text output, with a feed's choices: the platform has no
 formatting, no columns, no buttons — the tree is built without any — and
@@ -19,6 +19,7 @@ The tree arrives trimmed (`Trimmer`, a pass of `parse_markdown_to_ast`):
 whatever is laid out on one line — a label, a name, a cell — already is.
 """
 
+import re
 from dataclasses import dataclass
 from urllib.parse import unquote
 
@@ -27,6 +28,7 @@ from inkletter.codeblock import CodeBlockResolver, Line
 from inkletter.counting import cost_of_link, cost_of_mention, cost_of_text
 from inkletter.lookalikes import substitute
 from inkletter.plugins.bare_domains import is_spelled_by
+from inkletter.plugins.hashtags import hashtag_runs
 from inkletter.visitors.textgen import TextCodegen, shows_text
 
 BULLET = "• "
@@ -37,10 +39,12 @@ LABEL_SEPARATOR = " : "
 # escape. A display name carrying either cannot be expressed as a mention
 # at all, and goes out as plain text rather than as a marker cut in half.
 MARKER_DELIMITERS = ("|", "]")
+# A hashtag's sign, kept apart from the look-alikes around it.
+SIGN = re.compile(r"(#)")
 
 
 @dataclass(frozen=True)
-class LinkedinRender:
+class PostRender:
     """A post as the platform will take it, and as a feed shows it."""
 
     # the text that goes out
@@ -68,28 +72,90 @@ class LinkedinRender:
         )
 
 
-class LinkedinCodegen(TextCodegen):
-    def __init__(self, *, unicode_styling=False, link_length=None):
+class PostCodegen(TextCodegen):
+    def __init__(self, *, unicode_styling=False, link_length=None, hashtags_end_at_space=False):
         super().__init__(bullet=BULLET)
         self.resolver = CodeBlockResolver(measure=cost_of_text)
         self.unicode_styling = unicode_styling
         self.link_length = link_length
+        # a feed that reads a hashtag from its `#` to the next space, and
+        # whether the text written last on the line left one open — kept
+        # only for such a feed
+        self.hashtags_end_at_space = hashtags_end_at_space
+        self.in_hashtag = False
+        # a `#` written last, on its own, that the next text may make the
+        # start of a hashtag
+        self.sign = None
 
     def write(self, text, cost=None, kind="text", display=None):
         """Text costs what it says, unless it is priced — a marker, an
         address — and shows what it says, unless it is a marker or an
         address the author wrote otherwise."""
         self.current.add_text(text, cost=cost, kind=kind, display=display)
+        if self.hashtags_end_at_space:
+            if self.sign is not None and text[:1] and not text[0].isspace():
+                self.sign.kind = "hashtag"  # the `#` written last starts one
+            self.in_hashtag = hashtag_runs(text, self.in_hashtag)[1]
+            self.sign = None
+
+    def line(self, text=""):
+        super().line(text)
+        self.in_hashtag, self.sign = False, None
+
+    def close_line(self):
+        super().close_line()
+        self.in_hashtag, self.sign = False, None
+
+    def render_block(self, node, scope):
+        # a block starts on a line of its own
+        self.in_hashtag, self.sign = False, None
+        return super().render_block(node, scope)
 
     def write_styled(self, text, annotations):
         """The author's words, in the look-alikes of the styles the
         annotation says are in force around them, when substitutes are
         wanted. Only words: a marker or an address is never styled, or it
-        would stop resolving."""
-        styles = annotations.get("styles")
-        if self.unicode_styling and styles:
-            text = substitute(text, styles)
-        self.write(text)
+        would stop resolving — nor, for a feed that reads a hashtag up to
+        the next space, what it reads as one: written as is, and said to
+        be a hashtag, whatever the parser made of it."""
+        styles = annotations.get("styles") if self.unicode_styling else None
+        if not self.hashtags_end_at_space:
+            self.write(substitute(text, styles) if styles else text)
+            return
+        runs, left_open = hashtag_runs(text, self.in_hashtag)
+        if left_open and runs and runs[-1][1] is False and runs[-1][0].endswith("#"):
+            # a text ending on a `#`: the sign apart, never styled, for the
+            # next text to make the start of a hashtag
+            head = runs.pop()[0][:-1]
+            if head:
+                runs.append((head, False))
+            runs.append(("#", None))
+        texts = [run for run, _ in runs]
+        for at, (run, is_hashtag) in enumerate(runs):
+            if is_hashtag is None:
+                self.write(run)
+                self.sign = self.current.elements[-1]
+            elif is_hashtag:
+                self.write(run, kind="hashtag")
+            elif not styles:
+                self.write(run)
+            else:
+                self.write_around_signs(run, styles, "".join(texts[:at]), "".join(texts[at + 1 :]))
+
+    def write_around_signs(self, run, styles, before, after):
+        """A run in look-alikes, each `#` in it left as it is: struck, a lone
+        sign would be read as a hashtag by a feed reading them up to the
+        next space. `before` and `after`, the runs beside it, are read by
+        the strike at its edges."""
+        at = 0
+        for piece in filter(None, SIGN.split(run)):
+            if piece == "#":
+                self.write(piece)
+            else:
+                self.write(
+                    substitute(piece, styles, before + run[:at], run[at + len(piece) :] + after)
+                )
+            at += len(piece)
 
     def write_link(self, url, written=None):
         """The address in full — readable, and the one thing an author can
@@ -107,7 +173,7 @@ class LinkedinCodegen(TextCodegen):
         self.visit(document)
         text = self.resolver.resolve(self.root).rstrip()
         styles = document.annotations["styles_written"]
-        return LinkedinRender(
+        return PostRender(
             text=text,
             length=self.resolver.length,
             lines=tuple(self.resolver.written_lines),

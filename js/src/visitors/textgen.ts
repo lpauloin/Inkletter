@@ -1,6 +1,6 @@
 // Renders the normalized tree as the plain-text email alternative —
 // `inkletter/visitors/textgen.py`. Sibling of the MJML codegen, on the same
-// CodeBlock machinery, and the base of the LinkedIn output, which keeps its
+// CodeBlock machinery, and the base of the post output, which keeps its
 // lines and changes its choices. A fragment that needs a width before
 // landing in the output is visited into a nested CodeBlock, resolved,
 // shaped, then written.

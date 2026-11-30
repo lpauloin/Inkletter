@@ -4,7 +4,7 @@ import pytest
 
 from inkletter.counting import utf16_length
 from inkletter.exceptions import LengthError
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin
+from inkletter.md_to_post import parse_markdown_to_post
 from inkletter.shortener import URLFactory
 
 # The platform counts UTF-16 code units — measured against its own refusal,
@@ -40,7 +40,7 @@ def test_a_decomposed_accent_is_composed_and_costs_one(measured):
     # shows one letter — so the letter goes out composed and costs one
     decomposed = unicodedata.normalize("NFD", "étude")
     assert len(decomposed) == 6
-    assert parse_markdown_to_linkedin(decomposed) == "étude"
+    assert parse_markdown_to_post(decomposed) == "étude"
     assert measured(decomposed) == 5
 
 
@@ -171,7 +171,7 @@ Un paragraphe avec un emoji 👋, un accent é et du `code`.
 
 > Une citation.
 """
-    assert measured(document) == utf16_length(parse_markdown_to_linkedin(document))
+    assert measured(document) == utf16_length(parse_markdown_to_post(document))
 
 
 # --- The one refusal ---
@@ -179,7 +179,7 @@ Un paragraphe avec un emoji 👋, un accent é et du `code`.
 
 def test_over_the_ceiling_the_post_refuses_to_leave():
     with pytest.raises(LengthError) as refusal:
-        parse_markdown_to_linkedin("x" * 4001)
+        parse_markdown_to_post("x" * 4001)
     print(refusal.value)
     assert refusal.value.length == 4001
     assert refusal.value.limit == 4000
@@ -189,15 +189,15 @@ def test_over_the_ceiling_the_post_refuses_to_leave():
 def test_the_ceiling_is_the_caller_s_to_lower():
     # a product guardrail, or the ceiling of wherever this text is going
     with pytest.raises(LengthError):
-        parse_markdown_to_linkedin("x" * 3001, max_length=3000)
+        parse_markdown_to_post("x" * 3001, max_length=3000)
 
 
 def test_no_ceiling_at_all_hands_the_decision_back():
-    assert len(parse_markdown_to_linkedin("x" * 5000, max_length=None)) == 5000
+    assert len(parse_markdown_to_post("x" * 5000, max_length=None)) == 5000
 
 
 def test_nothing_is_ever_truncated():
-    assert parse_markdown_to_linkedin("x" * 4000) == "x" * 4000
+    assert parse_markdown_to_post("x" * 4000) == "x" * 4000
 
 
 def test_an_address_and_a_number_cost_their_characters(measured):
@@ -219,7 +219,7 @@ MEASURED_IN_THE_COMPOSER = [
     ("Un\nDeux", 7),
     ("Un\n\nDeux", 8),
     ("Un\n&#32;&#32;Deux", 9),
-    ("#Prism", 6),
+    ("#Acme", 5),
     ("Voir https://exemple.fr/etude?", 30),
     ("Voir «https://exemple.fr/etude-complete-sur-le-recrutement»", 59),
     ("Voir « https://exemple.fr/etude-complete-sur-le-recrutement »", 61),

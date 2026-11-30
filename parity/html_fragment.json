@@ -1,5 +1,5 @@
 {
- "inkletter": "4.4.0",
+ "inkletter": "5.0.0",
  "cases": [
   {
    "name": "tests/md_to_ast/test_md_to_ast_heading_offset.py::test_the_fragment_refuses_it_as_the_tree_does[1.5]",
@@ -14,6 +14,51 @@
    "heading_offset": true,
    "error": "TypeError",
    "message": "heading_offset must be an integer"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_cell_is_trimmed_of_any_space_at_its_edges[\\xa0]",
+   "source": "| a | b |\n|---|---|\n|  x  |   |",
+   "expected": "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td></td></tr></tbody></table>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_cell_is_trimmed_of_any_space_at_its_edges[\\x85]",
+   "source": "| a | b |\n|---|---|\n| x |  |",
+   "expected": "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td></td></tr></tbody></table>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_cell_is_trimmed_of_any_space_at_its_edges[\\u3000]",
+   "source": "| a | b |\n|---|---|\n| 　x　 | 　 |",
+   "expected": "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td></td></tr></tbody></table>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_cell_is_trimmed_of_any_space_at_its_edges[\\x1c]",
+   "source": "| a | b |\n|---|---|\n| \u001cx\u001c | \u001c |",
+   "expected": "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td></td></tr></tbody></table>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_paragraph_is_trimmed_of_any_space_at_its_edges[\\xa0]",
+   "source": " mot ",
+   "expected": "<p>mot</p>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_paragraph_is_trimmed_of_any_space_at_its_edges[\\x85]",
+   "source": "mot",
+   "expected": "<p>mot</p>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_paragraph_is_trimmed_of_any_space_at_its_edges[\\u3000]",
+   "source": "　mot　",
+   "expected": "<p>mot</p>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_a_heading_is_trimmed_of_a_no_break_space",
+   "source": "#  Titre ",
+   "expected": "<h1>Titre</h1>"
+  },
+  {
+   "name": "tests/md_to_ast/test_md_to_ast_trimmed_edges.py::test_an_entity_written_as_such_stays",
+   "source": "&nbsp;mot",
+   "expected": "<p> mot</p>"
   },
   {
    "name": "tests/md_to_html_fragment/test_md_to_html_fragment_all.py::test_full_document_covers_every_markdown_element",
@@ -439,8 +484,8 @@
   },
   {
    "name": "tests/md_to_html_fragment/test_md_to_html_fragment_inline.py::test_a_mention_is_its_name_never_its_urn",
-   "source": "Bravo [Kehaia](urn:li:organization:123) !",
-   "expected": "<p>Bravo Kehaia !</p>"
+   "source": "Bravo [Acme](urn:li:organization:123) !",
+   "expected": "<p>Bravo Acme !</p>"
   },
   {
    "name": "tests/md_to_html_fragment/test_md_to_html_fragment_inline.py::test_a_link_to_a_scheme_that_runs_something_is_its_label[javascript:alert(1)]",
@@ -1176,8 +1221,8 @@
   },
   {
    "name": "tests/md_to_html_fragment/test_md_to_html_fragment_styles.py::test_a_mention_inside_a_style_is_its_name",
-   "source": "**Bravo [Kehaia](urn:li:organization:1)**",
-   "expected": "<p><strong>Bravo Kehaia</strong></p>"
+   "source": "**Bravo [Acme](urn:li:organization:1)**",
+   "expected": "<p><strong>Bravo Acme</strong></p>"
   },
   {
    "name": "tests/md_to_html_fragment/test_md_to_html_fragment_styles.py::test_a_code_span_inside_a_style",
@@ -2009,14 +2054,14 @@
   },
   {
    "name": "hashtag at the start of a line",
-   "source": "#PRISM est là.\n#Second",
-   "expected": "<p>#PRISM est là.<br>#Second</p>"
+   "source": "#Acme est là.\n#Second",
+   "expected": "<p>#Acme est là.<br>#Second</p>"
   },
   {
    "name": "hashtag at the start of a line (marking)",
-   "source": "#PRISM est là.\n#Second",
+   "source": "#Acme est là.\n#Second",
    "factory": "marking",
-   "expected": "<p>#PRISM est là.<br>#Second</p>"
+   "expected": "<p>#Acme est là.<br>#Second</p>"
   },
   {
    "name": "lone hash",
@@ -2488,14 +2533,14 @@
   },
   {
    "name": "short lines post",
-   "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#PRISM #Marketing",
-   "expected": "<p>Une idée.</p><p>Une autre.</p><p>Et une troisième, plus longue que les deux autres réunies, pour voir.</p><p>👉 Un point<br>👉 Un autre point</p><p>#PRISM #Marketing</p>"
+   "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#Acme #Marketing",
+   "expected": "<p>Une idée.</p><p>Une autre.</p><p>Et une troisième, plus longue que les deux autres réunies, pour voir.</p><p>👉 Un point<br>👉 Un autre point</p><p>#Acme #Marketing</p>"
   },
   {
    "name": "short lines post (marking)",
-   "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#PRISM #Marketing",
+   "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#Acme #Marketing",
    "factory": "marking",
-   "expected": "<p>Une idée.</p><p>Une autre.</p><p>Et une troisième, plus longue que les deux autres réunies, pour voir.</p><p>👉 Un point<br>👉 Un autre point</p><p>#PRISM #Marketing</p>"
+   "expected": "<p>Une idée.</p><p>Une autre.</p><p>Et une troisième, plus longue que les deux autres réunies, pour voir.</p><p>👉 Un point<br>👉 Un autre point</p><p>#Acme #Marketing</p>"
   },
   {
    "name": "many blank lines",
@@ -3346,14 +3391,14 @@
   },
   {
    "name": "post with everything short",
-   "source": "🚀 Grande nouvelle !\n\nNous lançons **PRISM** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
-   "expected": "<p>🚀 Grande nouvelle !</p><p>Nous lançons <strong>PRISM</strong> aujourd'hui.</p><p>→ Plus rapide<br>→ Plus simple<br>→ Plus juste</p><p>Merci à Acme pour leur confiance.</p><p>En savoir plus : <a href=\"https://prism.example/lancement\">https://prism.example/lancement</a></p><p>#lancement #SaaS</p>"
+   "source": "🚀 Grande nouvelle !\n\nNous lançons **Acme** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
+   "expected": "<p>🚀 Grande nouvelle !</p><p>Nous lançons <strong>Acme</strong> aujourd'hui.</p><p>→ Plus rapide<br>→ Plus simple<br>→ Plus juste</p><p>Merci à Acme pour leur confiance.</p><p>En savoir plus : <a href=\"https://prism.example/lancement\">https://prism.example/lancement</a></p><p>#lancement #SaaS</p>"
   },
   {
    "name": "post with everything short (marking)",
-   "source": "🚀 Grande nouvelle !\n\nNous lançons **PRISM** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
+   "source": "🚀 Grande nouvelle !\n\nNous lançons **Acme** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
    "factory": "marking",
-   "expected": "<p>🚀 Grande nouvelle !</p><p>Nous lançons <strong>PRISM</strong> aujourd'hui.</p><p>→ Plus rapide<br>→ Plus simple<br>→ Plus juste</p><p>Merci à Acme pour leur confiance.</p><p>En savoir plus : <a href=\"https://prism.example/lancement#link\">https://prism.example/lancement</a></p><p>#lancement #SaaS</p>"
+   "expected": "<p>🚀 Grande nouvelle !</p><p>Nous lançons <strong>Acme</strong> aujourd'hui.</p><p>→ Plus rapide<br>→ Plus simple<br>→ Plus juste</p><p>Merci à Acme pour leur confiance.</p><p>En savoir plus : <a href=\"https://prism.example/lancement#link\">https://prism.example/lancement</a></p><p>#lancement #SaaS</p>"
   },
   {
    "name": "quote then heading without a blank line",
@@ -6209,11 +6254,6 @@
    "source": "**\\\na**\n\nb\\\n",
    "factory": "marking",
    "expected": "<p><strong><br>a</strong></p><p>b\\</p>"
-  },
-  {
-   "name": "a next-line character at a cell's edges",
-   "source": "| a | b |\n|---|---|\n| x |  |",
-   "expected": "<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td></td></tr></tbody></table>"
   },
   {
    "name": "a next-line character at a cell's edges (marking)",

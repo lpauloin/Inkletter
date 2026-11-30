@@ -288,7 +288,25 @@ def create_markdown(link_attributes=True):
     markdown.use(typed_lists_plugin)
     if link_attributes:
         markdown.use(link_attributes_plugin)
+    # A paragraph, a heading or a cell is trimmed of every space at its
+    # edges, a no-break one and a next-line included, with Python's own
+    # `strip`: whatever set the parser trims with in its version, the
+    # document reads the same, and as the JavaScript twin reads it.
+    markdown.core.ruler.before("inline", "trim_blocks", trim_blocks)
     return markdown
+
+
+# What opens a block whose source is trimmed at its edges.
+TRIMMED_BLOCKS = ("paragraph_open", "heading_open", "th_open", "td_open")
+
+
+def trim_blocks(state):
+    """The edges of each paragraph's, heading's and cell's source, trimmed
+    as Python trims them, before its inline content is read: an entity
+    written as such (`&nbsp;`) stays."""
+    for at, token in enumerate(state.tokens):
+        if token.type == "inline" and at and state.tokens[at - 1].type in TRIMMED_BLOCKS:
+            token.content = token.content.strip()
 
 
 def accept_any_link(url):

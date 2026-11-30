@@ -133,9 +133,9 @@ def test_a_tel_link():
 
 
 def test_a_mention_is_its_name_never_its_urn():
-    actual = parse_markdown_to_html_fragment("Bravo [Kehaia](urn:li:organization:123) !")
+    actual = parse_markdown_to_html_fragment("Bravo [Acme](urn:li:organization:123) !")
     print(actual)
-    assert actual == "<p>Bravo Kehaia !</p>"
+    assert actual == "<p>Bravo Acme !</p>"
 
 
 # --- Addresses meant to run something, and labels meant to open a tag ---

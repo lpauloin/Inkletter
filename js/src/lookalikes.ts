@@ -90,8 +90,10 @@ export function strike(text: string, before = '', after = ''): string {
     .join('');
 }
 
-/** `text` in the look-alikes of `styles`. */
-export function substitute(text: string, styles: ReadonlySet<string>): string {
+/** `text` in the look-alikes of `styles`; `before` and `after`, the text
+ *  written beside it apart, are read by the strike for the neighbours of a
+ *  space at an edge (`strike`). */
+export function substitute(text: string, styles: ReadonlySet<string>, before = '', after = ''): string {
   const key = ['bold', 'italic'].filter((style) => styles.has(style)).join(' ');
   const letters = LETTERS[key];
   let styled = letters
@@ -99,6 +101,6 @@ export function substitute(text: string, styles: ReadonlySet<string>): string {
         .join('')
         .replace(/./gsu, (char) => letters.get(char) ?? char)
     : text;
-  if (styles.has('strikethrough')) styled = strike(styled);
+  if (styles.has('strikethrough')) styled = strike(styled, before, after);
   return styled;
 }

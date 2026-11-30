@@ -6,7 +6,7 @@ test that renders it names it — and every document of
 
 | File                         | Output                                 |
 |------------------------------|----------------------------------------|
-| `parity/linkedin.json`       | the post, its count, its lines — each  |
+| `parity/post.json`           | the post, its count, its lines — each  |
 |                              | fragment's kind, display and cost — and|
 |                              | what the feed will not show            |
 | `parity/html_fragment.json`  | the fragment                           |
@@ -44,14 +44,14 @@ from inkletter import (
     URLFactory,
     parse_markdown_to_html_fragment,
     parse_markdown_to_mjml,
-    render_linkedin,
+    render_post,
 )
 from inkletter.exceptions import MarkupError, ThemeError
 from inkletter.theme import DEFAULT_THEME
 
 ROOT = Path(__file__).resolve().parent.parent
 PARITY = ROOT / "parity"
-OUTPUTS = ("linkedin", "html_fragment", "mjml")
+OUTPUTS = ("post", "html_fragment", "mjml")
 
 
 class Width(URLFactory):
@@ -111,12 +111,13 @@ def answer(render, source, **options):
         return {"error": type(refusal).__name__, "message": str(refusal)}
 
 
-def linkedin(case):
+def post(case):
     found = answer(
-        render_linkedin,
+        render_post,
         case["source"],
         unicode_styling=case.get("unicode_styling", False),
         url_factory=factory_of(case),
+        hashtags_end_at_space=case.get("hashtags_end_at_space", False),
     )
     if "expected" not in found:
         return found
@@ -163,7 +164,7 @@ def mjml(case):
     )
 
 
-RENDERS = {"linkedin": linkedin, "html_fragment": html_fragment, "mjml": mjml}
+RENDERS = {"post": post, "html_fragment": html_fragment, "mjml": mjml}
 
 
 # --- Collecting the cases ---
@@ -175,7 +176,7 @@ class Recorder:
     which says as much about where each URL went."""
 
     OPTIONS = {
-        "linkedin": ("unicode_styling",),
+        "post": ("unicode_styling", "hashtags_end_at_space"),
         "html_fragment": (
             "bold_link_is_button",
             "link_attributes",
@@ -187,13 +188,26 @@ class Recorder:
         "mjml": ("bold_link_is_button", "link_attributes", "theme", "lang", "heading_offset"),
     }
 
+    # What an option is when nobody passes it: a case says only the others,
+    # so the same render, called with its defaults or without them, is one.
+    DEFAULTS = {
+        "unicode_styling": False,
+        "hashtags_end_at_space": False,
+        "bold_link_is_button": True,
+        "link_attributes": True,
+        "images": False,
+        "unicode_strike": False,
+        "task_paragraphs": False,
+        "heading_offset": 0,
+    }
+
     def __init__(self):
         self.cases = {output: [] for output in OUTPUTS}
 
     def pytest_configure(self, config):
         for output, module, name in (
-            ("linkedin", inkletter.md_to_linkedin, "parse_markdown_to_linkedin"),
-            ("linkedin", inkletter.md_to_linkedin, "render_linkedin"),
+            ("post", inkletter.md_to_post, "parse_markdown_to_post"),
+            ("post", inkletter.md_to_post, "render_post"),
             ("html_fragment", inkletter.md_to_html_fragment, "parse_markdown_to_html_fragment"),
             ("mjml", inkletter.md_to_mjml, "parse_markdown_to_mjml"),
         ):
@@ -214,7 +228,7 @@ class Recorder:
             if option == "theme":
                 if value is not None and value != DEFAULT_THEME:
                     case["theme"] = mapping_of(value)
-            elif value is not None:
+            elif value is not None and value != self.DEFAULTS.get(option):
                 case[option] = value
         if kwargs.get("mentions") is not None:
             # a test's own function, replayed as `tagging`
@@ -245,7 +259,7 @@ def collected():
     for output in OUTPUTS:
         for document in documents:
             case = {"name": document["name"], "source": document["source"]}
-            if output == "linkedin":
+            if output == "post":
                 case.update(
                     {
                         key: document[key]
@@ -254,7 +268,7 @@ def collected():
                     }
                 )
             recorder.cases[output].append(case)
-            if output != "linkedin":
+            if output != "post":
                 recorder.cases[output].append(
                     {**case, "name": f"{case['name']} (marking)", "factory": "marking"}
                 )

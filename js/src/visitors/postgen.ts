@@ -1,5 +1,5 @@
-// Renders the normalized tree as a LinkedIn post —
-// `inkletter/visitors/linkedingen.py`. The plain-text output, with a feed's
+// Renders the normalized tree as a post — LinkedIn's, by default —
+// `inkletter/visitors/postgen.py`. The plain-text output, with a feed's
 // choices, and the price: every fragment it writes carries what the
 // platform will count for it, fixed when the fragment is written and summed
 // by the resolver as it lays the lines out.
@@ -28,10 +28,11 @@ import {
   ThematicBreak,
   type UrlLink,
 } from '../ast.js';
-import { CodeBlockResolver, type Line, type SegmentKind } from '../codeblock.js';
+import { type CodeBlock, CodeBlockResolver, type Line, type SegmentKind, type TextElement } from '../codeblock.js';
 import { costOfLink, costOfMention, costOfText } from '../counting.js';
 import { substitute } from '../lookalikes.js';
 import { isSpelledBy } from '../plugins/bare_domains.js';
+import { hashtagRuns, IS_SPACE } from '../plugins/hashtags.js';
 import { rstrip, unquote } from '../stdlib.js';
 import type { ScopeStack } from './scope.js';
 import { showsText, TextCodegen } from './textgen.js';
@@ -42,10 +43,12 @@ const LABEL_SEPARATOR = ' : ';
 
 // The delimiters of the mention marker, for which nothing documents an
 // escape: a name carrying either goes out as plain text.
+// A hashtag's sign, kept apart from the look-alikes around it.
+const SIGN = /(#)/;
 const MARKER_DELIMITERS = ['|', ']'];
 
 /** A post as the platform will take it, and as a feed shows it. */
-export class LinkedinRender {
+export class PostRender {
   constructor(
     /** The text that goes out. */
     readonly text: string,
@@ -71,12 +74,20 @@ export class LinkedinRender {
   }
 }
 
-export class LinkedinCodegen extends TextCodegen {
+export class PostCodegen extends TextCodegen {
   override resolver = new CodeBlockResolver(2, 0, costOfText);
+
+  // whether the text written last on the line left a hashtag open — kept
+  // only for a feed that reads one from its `#` to the next space
+  private inHashtag = false;
+  // a `#` written last, on its own, that the next text may make the start
+  // of a hashtag
+  private sign: TextElement | null = null;
 
   constructor(
     private readonly unicodeStyling = false,
     private readonly linkLength: number | null = null,
+    private readonly hashtagsEndAtSpace = false,
   ) {
     super(BULLET);
   }
@@ -86,14 +97,81 @@ export class LinkedinCodegen extends TextCodegen {
    *  wrote otherwise. */
   override write(text: string, cost: number | null = null, kind: SegmentKind = 'text', display: string | null = null): void {
     this.current.addText(text, true, cost, kind, display);
+    if (this.hashtagsEndAtSpace) {
+      // the `#` written last starts one
+      if (this.sign && text && !IS_SPACE.test(Array.from(text)[0] ?? '')) this.sign.kind = 'hashtag';
+      this.inHashtag = hashtagRuns(text, this.inHashtag)[1];
+      this.sign = null;
+    }
+  }
+
+  override line(text = ''): void {
+    super.line(text);
+    this.inHashtag = false;
+    this.sign = null;
+  }
+
+  override closeLine(): void {
+    super.closeLine();
+    this.inHashtag = false;
+    this.sign = null;
+  }
+
+  override renderBlock(node: Node, scope: ScopeStack): CodeBlock {
+    // a block starts on a line of its own
+    this.inHashtag = false;
+    this.sign = null;
+    return super.renderBlock(node, scope);
   }
 
   /** The author's words, in the look-alikes of the styles in force, when
-   *  substitutes are wanted. Only words: a marker or an address never. */
+   *  substitutes are wanted. Only words: a marker or an address never — nor,
+   *  for a feed that reads a hashtag up to the next space, what it reads
+   *  as one: written as is, and said to be a hashtag. */
   writeStyled(text: string, annotations: Annotations): void {
-    const styles = annotations.styles instanceof Set && annotations.styles.size ? annotations.styles : null;
-    if (this.unicodeStyling && styles) this.write(substitute(text, styles));
-    else this.write(text);
+    const inForce = annotations.styles instanceof Set && annotations.styles.size ? annotations.styles : null;
+    const styles = this.unicodeStyling ? inForce : null;
+    if (!this.hashtagsEndAtSpace) {
+      this.write(styles ? substitute(text, styles) : text);
+      return;
+    }
+    const [found, leftOpen] = hashtagRuns(text, this.inHashtag);
+    const runs: [string, boolean | null][] = found;
+    const last = runs[runs.length - 1];
+    if (leftOpen && last && last[1] === false && last[0].endsWith('#')) {
+      // a text ending on a `#`: the sign apart, never styled, for the next
+      // text to make the start of a hashtag
+      runs.pop();
+      const head = last[0].slice(0, -1);
+      if (head) runs.push([head, false]);
+      runs.push(['#', null]);
+    }
+    const texts = runs.map(([run]) => run);
+    runs.forEach(([run, isHashtag], at) => {
+      if (isHashtag === null) {
+        this.write(run);
+        this.sign = this.current.elements[this.current.elements.length - 1] as TextElement;
+      } else if (isHashtag) {
+        this.write(run, null, 'hashtag');
+      } else if (!styles) {
+        this.write(run);
+      } else {
+        this.writeAroundSigns(run, styles, texts.slice(0, at).join(''), texts.slice(at + 1).join(''));
+      }
+    });
+  }
+
+  /** A run in look-alikes, each `#` in it left as it is: struck, a lone sign
+   *  would be read as a hashtag by a feed reading them up to the next space.
+   *  `before` and `after`, the runs beside it, are read by the strike at its
+   *  edges. */
+  writeAroundSigns(run: string, styles: ReadonlySet<string>, before: string, after: string): void {
+    let at = 0;
+    for (const piece of run.split(SIGN).filter(Boolean)) {
+      if (piece === '#') this.write(piece);
+      else this.write(substitute(piece, styles, before + run.slice(0, at), run.slice(at + piece.length) + after));
+      at += piece.length;
+    }
   }
 
   /** The address in full, priced at the short link it will become; the feed
@@ -106,10 +184,10 @@ export class LinkedinCodegen extends TextCodegen {
   }
 
   /** The post, and what the platform will count for it. */
-  render(document: Document): LinkedinRender {
+  render(document: Document): PostRender {
     this.visit(document);
     const text = rstrip(this.resolver.resolve(this.root));
-    return new LinkedinRender(
+    return new PostRender(
       text,
       this.resolver.length,
       this.resolver.writtenLines,

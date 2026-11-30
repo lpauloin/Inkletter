@@ -13,7 +13,7 @@ class URLFactory:
     """Rewrites every URL of the document. The defaults keep them as-is."""
 
     # The width of the links this factory produces, when it is fixed —
-    # a shortener's codes are all the same length. The LinkedIn output
+    # a shortener's codes are all the same length. The post output
     # prices every link at it instead of at the address written in the
     # document, so that a post is counted for what will be published even
     # before the short links exist. Left as None, each address counts for

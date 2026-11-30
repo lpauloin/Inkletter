@@ -266,7 +266,7 @@
     },
     {
       "name": "hashtag at the start of a line",
-      "source": "#PRISM est là.\n#Second"
+      "source": "#Acme est là.\n#Second"
     },
     {
       "name": "lone hash",
@@ -446,7 +446,7 @@
     },
     {
       "name": "short lines post",
-      "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#PRISM #Marketing"
+      "source": "Une idée.\n\nUne autre.\n\nEt une troisième, plus longue que les deux autres réunies, pour voir.\n\n👉 Un point\n👉 Un autre point\n\n#Acme #Marketing"
     },
     {
       "name": "many blank lines",
@@ -785,7 +785,7 @@
     },
     {
       "name": "post with everything short",
-      "source": "🚀 Grande nouvelle !\n\nNous lançons **PRISM** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
+      "source": "🚀 Grande nouvelle !\n\nNous lançons **Acme** aujourd'hui.\n\n→ Plus rapide\n→ Plus simple\n→ Plus juste\n\nMerci à [Acme](urn:li:organization:12345678) pour leur confiance.\n\nEn savoir plus : https://prism.example/lancement\n\n#lancement #SaaS",
       "link_length": 26
     },
     {

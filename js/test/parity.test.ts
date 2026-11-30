@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest';
 import {
   parseMarkdownToHtmlFragment,
   parseMarkdownToMjml,
-  renderLinkedin,
+  renderPost,
   Theme,
   type ThemeMapping,
   URLFactory,
@@ -18,6 +18,7 @@ interface Case {
   name: string;
   source: string;
   unicode_styling?: boolean;
+  hashtags_end_at_space?: boolean;
   link_length?: number;
   factory?: 'marking';
   bold_link_is_button?: boolean;
@@ -117,11 +118,12 @@ const options = (scenario: Case) => ({
 });
 
 describe('the post: the same text, the same count, the same lines', () => {
-  test.each(casesOf('linkedin').map((scenario) => [scenario.name, scenario] as const))('%s', (_, scenario) => {
+  test.each(casesOf('post').map((scenario) => [scenario.name, scenario] as const))('%s', (_, scenario) => {
     const found = answered(() => {
-      const render = renderLinkedin(scenario.source, {
+      const render = renderPost(scenario.source, {
         unicodeStyling: scenario.unicode_styling ?? false,
         urlFactory: factoryOf(scenario),
+        hashtagsEndAtSpace: scenario.hashtags_end_at_space ?? false,
       });
       return {
         expected: render.text,

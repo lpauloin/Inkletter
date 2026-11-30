@@ -1,7 +1,7 @@
 import pytest
 
 from inkletter.exceptions import LengthError
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin
+from inkletter.md_to_post import parse_markdown_to_post
 
 
 @pytest.fixture
@@ -11,7 +11,7 @@ def measured():
 
     def measure(markdown_text, **options):
         with pytest.raises(LengthError) as refusal:
-            parse_markdown_to_linkedin(markdown_text, max_length=-1, **options)
+            parse_markdown_to_post(markdown_text, max_length=-1, **options)
         return refusal.value.length
 
     return measure

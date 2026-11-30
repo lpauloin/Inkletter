@@ -1,4 +1,4 @@
-from inkletter.md_to_linkedin import parse_markdown_to_linkedin
+from inkletter.md_to_post import parse_markdown_to_post
 
 
 def test_full_document_covers_every_markdown_element():
@@ -57,7 +57,7 @@ Télécharger l'étude : https://exemple.fr/telecharger
 
 Merci à @[urn:li:organization:12345678|Acme] 👋 #étude"""
 
-    actual = parse_markdown_to_linkedin(markdown_input)
+    actual = parse_markdown_to_post(markdown_input)
     print(actual)
     assert actual == expected
 
@@ -66,7 +66,7 @@ def test_a_first_comment_is_a_document_of_its_own():
     # written apart, published apart, counted apart: the same render, and
     # the ceiling of wherever it is published comes in from the caller —
     # Inkletter knows of no first comment. A horizontal rule stays a rule.
-    actual = parse_markdown_to_linkedin(
+    actual = parse_markdown_to_post(
         "Le rapport complet : [ici](https://exemple.fr/rapport)", max_length=1250
     )
     print(actual)
@@ -74,4 +74,4 @@ def test_a_first_comment_is_a_document_of_its_own():
 
 
 def test_an_empty_document_is_an_empty_post():
-    assert parse_markdown_to_linkedin("") == ""
+    assert parse_markdown_to_post("") == ""

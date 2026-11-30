@@ -1,8 +1,7 @@
 // GitHub's task list: `[ ]` or `[x]` opening a list item —
 // `inkletter/plugins/task_lists.py`.
 
-import type MarkdownIt from 'markdown-it';
-import type { StateCore } from 'markdown-it';
+import type { MarkdownIt, StateCore } from 'markdown-it';
 import { SPACE } from '../stdlib.js';
 
 // `[ ]` or `[x]` opening an item, then a space: GitHub's task list.
